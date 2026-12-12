@@ -1,0 +1,1002 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#061321">
+
+    <title>ScamSense AI | Think Before You Click</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .global-risk-meter {
+            display: block;
+            margin: 0 0 28px;
+            padding: 25px;
+            border-radius: 20px;
+            background: linear-gradient(145deg, #10243a, #071522);
+            border: 1px solid rgba(100,160,220,.22);
+            text-align: center;
+            box-shadow: 0 12px 35px rgba(0,0,0,.15);
+        }
+
+        .global-meter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-align: left;
+            gap: 12px;
+        }
+
+        .global-meter-header h2 {
+            color: white;
+            margin: 5px 0;
+        }
+
+        .global-meter-header p {
+            color: #9eb1c6;
+            font-size: 13px;
+        }
+
+        #globalMeterBadge {
+            padding: 8px 14px;
+            border-radius: 30px;
+            color: #60a5fa;
+            background: rgba(96,165,250,.12);
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .global-gauge {
+            max-width: 340px;
+            margin: 15px auto 0;
+        }
+
+        .global-gauge svg {
+            width: 100%;
+            display: block;
+        }
+
+        #globalNeedle {
+            transform-box: view-box;
+            transform-origin: 150px 140px;
+            transform: rotate(-65deg);
+            transition: transform 1.4s cubic-bezier(.2,.8,.2,1);
+        }
+
+        #globalNeedle.moving {
+            animation: globalNeedleMove 1.2s ease-in-out infinite alternate;
+        }
+
+        @keyframes globalNeedleMove {
+            0% { transform: rotate(-75deg); }
+            50% { transform: rotate(75deg); }
+            100% { transform: rotate(-75deg); }
+        }
+
+        .global-gauge-labels {
+            max-width: 310px;
+            margin: -5px auto 16px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .global-gauge-labels span:first-child {
+            color: #22c55e;
+        }
+
+        .global-gauge-labels span:nth-child(2) {
+            color: #eab308;
+        }
+
+        .global-gauge-labels span:last-child {
+            color: #ef4444;
+        }
+
+        #globalRiskText {
+            color: white;
+            font-size: 23px;
+            margin: 10px 0;
+        }
+
+        #globalRiskDescription {
+            color: #aebfd0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        #globalRiskText.low { color: #22c55e; }
+        #globalRiskText.medium { color: #eab308; }
+        #globalRiskText.high { color: #ef4444; }
+
+        #globalMeterBadge.analyzing {
+            color: #60a5fa;
+            animation: globalPulse 1s infinite alternate;
+        }
+
+        @keyframes globalPulse {
+            to { opacity: .45; }
+        }
+
+        #backHomeBtn {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            margin: 18px auto 0;
+            padding: 10px 18px;
+            background: transparent;
+            border: 1px solid rgba(96,165,250,.4);
+            border-radius: 10px;
+            color: #60a5fa;
+            font-size: 14px;
+            cursor: pointer;
+            transition: .3s ease;
+        }
+
+        #backHomeBtn:hover {
+            background: rgba(96,165,250,.12);
+            transform: translateY(-2px);
+        }
+
+        /* LOGOUT BUTTON */
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .logout-btn {
+            padding: 10px 18px;
+            border: 1px solid rgba(96,165,250,.35);
+            border-radius: 10px;
+            background: rgba(96,165,250,.10);
+            color: #60a5fa;
+            cursor: pointer;
+            font-weight: 700;
+            transition: .3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(96,165,250,.22);
+            transform: translateY(-2px);
+        }
+
+        @media(max-width:600px) {
+            .global-risk-meter {
+                padding: 18px 12px;
+            }
+
+            .global-meter-header h2 {
+                font-size: 18px;
+            }
+
+            .header-actions {
+                gap: 10px;
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            #globalNeedle.moving,
+            #globalMeterBadge.analyzing {
+                animation: none;
+            }
+
+            #globalNeedle {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- WELCOME / LANDING PAGE -->
+
+    <section id="welcomeScreen" class="welcome-screen">
+
+        <div class="welcome-glow glow-one"></div>
+        <div class="welcome-glow glow-two"></div>
+        <div class="welcome-grid"></div>
+
+        <div class="welcome-container">
+
+            <nav class="welcome-nav">
+
+                <div class="welcome-logo">
+                    <span class="logo-symbol">🛡️</span>
+                    <span>ScamSense<span class="logo-ai"> AI</span></span>
+                </div>
+
+                <div class="welcome-nav-links">
+                    <a href="#home">Home</a>
+                    <a href="#features">Features</a>
+                    <a href="#protection">Protection</a>
+                </div>
+
+                <button id="getStartedBtn" class="nav-protect-btn" type="button">
+                    Get Protected <span>→</span>
+                </button>
+
+            </nav>
+
+            <div class="welcome-hero" id="home">
+
+                <div class="hero-copy">
+
+                    <div class="hero-label">
+                        <span class="hero-status-dot"></span>
+                        YOUR DIGITAL SAFETY, OUR PRIORITY
+                    </div>
+
+                    <h1>
+                        Think Before<br>
+                        You Click<span class="hero-accent">.</span>
+                        <br>
+                        <span class="hero-highlight">Stay Protected.</span>
+                    </h1>
+
+                    <p class="hero-description">
+                        ScamSense AI helps you identify suspicious
+                        messages, QR codes, website links and images.
+                        Make smarter decisions and stay alert online.
+                    </p>
+
+                    <div class="hero-actions">
+
+                        <button class="hero-get-started" type="button">
+                            Get Started <span>→</span>
+                        </button>
+
+                        <a href="#features" class="learn-more-btn">
+                            Explore Features
+                        </a>
+
+                    </div>
+
+                    <div class="hero-stats" id="features">
+
+                        <div class="hero-stat">
+                            <span class="stat-icon">🛡️</span>
+                            <div>
+                                <strong>AI Powered</strong>
+                                <small>Smart Analysis</small>
+                            </div>
+                        </div>
+
+                        <div class="hero-stat">
+                            <span class="stat-icon">🔍</span>
+                            <div>
+                                <strong>4 Tools</strong>
+                                <small>Multiple Checks</small>
+                            </div>
+                        </div>
+
+                        <div class="hero-stat">
+                            <span class="stat-icon">🔒</span>
+                            <div>
+                                <strong>Stay Alert</strong>
+                                <small>Digital Safety</small>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="hero-visual" id="protection">
+
+                    <div class="visual-orbit orbit-one"></div>
+                    <div class="visual-orbit orbit-two"></div>
+                    <div class="visual-orbit orbit-three"></div>
+
+                    <div class="floating-icon floating-one">🔐</div>
+                    <div class="floating-icon floating-two">✦</div>
+                    <div class="floating-icon floating-three">⌁</div>
+                    <div class="floating-icon floating-four">✧</div>
+
+                    <div class="hero-shield">
+                        <div class="shield-aura"></div>
+                        <div class="shield-inner">
+                            <div class="shield-scan"></div>
+                            <span class="shield-emoji">🛡️</span>
+                            <div class="shield-lock">🔒</div>
+                        </div>
+                    </div>
+
+                    <div class="shield-platform">
+                        <div class="platform-ring"></div>
+                        <div class="platform-light"></div>
+                    </div>
+
+                    <div class="visual-caption">
+                        <span class="hero-status-dot"></span>
+                        SCAMSENSE AI PROTECTION
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="welcome-bottom">
+                SMART <span>•</span> SECURE <span>•</span> AWARE
+            </div>
+
+        </div>
+
+        <div class="welcome-footer">
+            SCAMSENSE AI · DIGITAL SAFETY ASSISTANT
+        </div>
+
+    </section>
+
+
+    <!-- LOGIN AND REGISTER SCREEN -->
+
+    <section id="authScreen" class="auth-screen hidden">
+
+        <div class="auth-glow"></div>
+
+        <div class="auth-container">
+
+            <div class="auth-brand">
+                <div class="auth-logo">🛡️</div>
+                <h1>ScamSense <span>AI</span></h1>
+                <p>Think Before You Click</p>
+            </div>
+
+            <div id="loginCard" class="auth-card">
+
+                <div class="auth-icon">🔐</div>
+
+                <h2>Welcome Back!</h2>
+
+                <p class="auth-description">
+                    Login to access your digital protection dashboard.
+                </p>
+
+                <form id="loginForm">
+
+                    <label for="loginEmail">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="loginEmail"
+                        placeholder="Enter your email"
+                        required>
+
+                    <label for="loginPassword">Password</label>
+
+                    <input
+                        type="password"
+                        id="loginPassword"
+                        placeholder="Enter your password"
+                        required>
+
+                    <button type="submit" class="auth-submit">
+                        Login →
+                    </button>
+
+                </form>
+
+                <p id="loginMessage" class="auth-message"></p>
+
+                <p class="auth-switch">
+                    Don't have an account?
+                    <button id="showRegister" type="button">
+                        Register
+                    </button>
+                </p>
+
+                <button id="backHomeBtn" class="back-home-btn" type="button">
+                    ← Back to Home
+                </button>
+
+            </div>
+
+
+            <div id="registerCard" class="auth-card hidden">
+
+                <div class="auth-icon">✨</div>
+
+                <h2>Create Account</h2>
+
+                <p class="auth-description">
+                    Join ScamSense AI and stay alert online.
+                </p>
+
+                <form id="registerForm">
+
+                    <label for="registerName">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="registerName"
+                        placeholder="Enter your name"
+                        required>
+
+                    <label for="registerEmail">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="registerEmail"
+                        placeholder="Enter your email"
+                        required>
+
+                    <label for="registerPassword">Password</label>
+
+                    <input
+                        type="password"
+                        id="registerPassword"
+                        placeholder="Create a password"
+                        minlength="8"
+                        required>
+
+                    <button type="submit" class="auth-submit">
+                        Create Account →
+                    </button>
+
+                </form>
+
+                <p id="registerMessage" class="auth-message"></p>
+
+                <p class="auth-switch">
+                    Already have an account?
+                    <button id="showLogin" type="button">
+                        Login
+                    </button>
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- MAIN APPLICATION / DASHBOARD -->
+
+    <div id="mainApp" class="main-app hidden">
+
+        <header class="app-header">
+
+            <div class="app-logo">
+
+                <span class="app-logo-icon">🛡️</span>
+
+                <div>
+                    <h2>ScamSense <span>AI</span></h2>
+                    <p>Think Before You Click</p>
+                </div>
+
+            </div>
+
+            <!-- UPDATED HEADER WITH LOGOUT BUTTON -->
+
+            <div class="header-actions">
+
+                <div class="header-status">
+                    <span class="status-dot"></span>
+                    AI Protection Assistant
+                </div>
+
+                <button id="logoutBtn" class="logout-btn" type="button">
+                    ↪ Logout
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <div class="app-layout">
+
+            <!-- SIDEBAR -->
+
+            <aside class="sidebar">
+
+                <p class="sidebar-heading">MAIN MENU</p>
+
+                <button class="nav-item active" data-tool="messagePanel" type="button">
+                    <span>💬</span>
+                    <span>Message Scanner</span>
+                </button>
+
+                <button class="nav-item" data-tool="qrPanel" type="button">
+                    <span>▦</span>
+                    <span>QR Code Scanner</span>
+                </button>
+
+                <button class="nav-item" data-tool="linkPanel" type="button">
+                    <span>🔗</span>
+                    <span>Link Checker</span>
+                </button>
+
+                <button class="nav-item" data-tool="imagePanel" type="button">
+                    <span>🖼️</span>
+                    <span>Image Analyzer</span>
+                </button>
+
+                <div class="sidebar-note">
+                    <span>🔒</span>
+                    <p>
+                        Your digital safety matters.
+                        Always verify before you trust.
+                    </p>
+                </div>
+
+            </aside>
+
+
+            <!-- WORKSPACE -->
+
+            <main class="workspace">
+
+                <!-- COMMON RISK SPEEDOMETER -->
+
+                <section id="globalRiskMeter" class="global-risk-meter">
+
+                    <div class="global-meter-header">
+
+                        <div>
+                            <p class="eyebrow">SCAMSENSE AI SECURITY</p>
+                            <h2>Live Risk Monitor</h2>
+                            <p id="globalMeterTool">
+                                Select a scanner to begin.
+                            </p>
+                        </div>
+
+                        <span id="globalMeterBadge">READY</span>
+
+                    </div>
+
+                    <div class="global-gauge">
+
+                        <svg viewBox="0 0 300 175">
+
+                            <defs>
+                                <linearGradient id="globalGaugeGradient">
+                                    <stop offset="0%" stop-color="#16a34a"/>
+                                    <stop offset="50%" stop-color="#eab308"/>
+                                    <stop offset="100%" stop-color="#dc2626"/>
+                                </linearGradient>
+                            </defs>
+
+                            <path
+                                d="M35 140 A115 115 0 0 1 265 140"
+                                fill="none"
+                                stroke="#64748b"
+                                stroke-width="17"
+                                opacity=".2"/>
+
+                            <path
+                                d="M35 140 A115 115 0 0 1 265 140"
+                                fill="none"
+                                stroke="url(#globalGaugeGradient)"
+                                stroke-width="17"
+                                stroke-linecap="round"/>
+
+                            <g id="globalNeedle">
+
+                                <line
+                                    x1="150"
+                                    y1="140"
+                                    x2="150"
+                                    y2="42"
+                                    stroke="white"
+                                    stroke-width="5"
+                                    stroke-linecap="round"/>
+
+                                <circle
+                                    cx="150"
+                                    cy="140"
+                                    r="9"
+                                    fill="white"/>
+
+                            </g>
+
+                        </svg>
+
+                    </div>
+
+                    <div class="global-gauge-labels">
+                        <span>LOW</span>
+                        <span>MEDIUM</span>
+                        <span>HIGH</span>
+                    </div>
+
+                    <h2 id="globalRiskText">READY TO ANALYZE</h2>
+
+                    <p id="globalRiskDescription">
+                        Your risk analysis result will appear here.
+                    </p>
+
+                </section>
+
+
+                <!-- MESSAGE SCANNER -->
+
+                <section id="messagePanel" class="tool-panel">
+
+                    <div class="page-heading">
+                        <p class="eyebrow">MESSAGE SECURITY</p>
+                        <h1>Message Scanner</h1>
+                        <p>
+                            Check suspicious SMS, WhatsApp messages,
+                            emails and payment requests.
+                        </p>
+                    </div>
+
+                    <div class="scanner-card">
+
+                        <h2>💬 Analyze a Suspicious Message</h2>
+
+                        <p class="instruction">
+                            Paste your message below to identify
+                            possible scam warning signs.
+                        </p>
+
+                        <textarea
+                            id="messageInput"
+                            placeholder="Paste your suspicious message here..."
+                            rows="7"></textarea>
+
+                        <div class="input-footer">
+                            <span id="charCount">0 characters</span>
+                            <button id="clearBtn" type="button">Clear</button>
+                        </div>
+
+                        <button id="analyzeBtn" class="analyze-btn" type="button">
+                            🔍 Analyze Message
+                        </button>
+
+                        <p class="privacy-note">
+                            🔒 Avoid entering passwords, OTPs
+                            or personal information.
+                        </p>
+
+                    </div>
+
+                    <section id="loading" class="loading hidden">
+                        <div class="spinner"></div>
+                        <p>ScamSense AI is analyzing your message...</p>
+                    </section>
+
+                    <section id="result" class="result hidden">
+                        <h2>Analysis Results</h2>
+                        <div id="resultContent"></div>
+                    </section>
+
+                </section>
+
+
+                <!-- QR CODE SCANNER -->
+
+                <section id="qrPanel" class="tool-panel hidden">
+
+                    <div class="page-heading">
+                        <p class="eyebrow">QR SECURITY</p>
+                        <h1>QR Code Scanner</h1>
+                        <p>
+                            Inspect QR codes and check payment details
+                            before proceeding.
+                        </p>
+                    </div>
+
+                    <div class="scanner-card">
+
+                        <h2>▦ Scan a QR Code</h2>
+
+                        <p class="instruction">
+                            Use your camera or upload an image
+                            containing a QR code.
+                        </p>
+
+                        <div id="qr-reader"></div>
+
+                        <div class="button-row">
+
+                            <button id="startQrBtn" class="secondary-btn" type="button">
+                                Start Camera
+                            </button>
+
+                            <button id="stopQrBtn" class="secondary-btn" type="button">
+                                Stop Camera
+                            </button>
+
+                        </div>
+
+                        <div class="upload-area">
+                            <p>Or upload a QR code image</p>
+                            <input type="file" id="qrFileInput" accept="image/*">
+                        </div>
+
+                        <div id="qrResult" class="scan-status">
+                            QR scan results will appear here.
+                        </div>
+
+                        <p class="privacy-note">
+                            ⚠️ Always verify the recipient and
+                            payment amount before approving.
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- LINK CHECKER -->
+
+                <section id="linkPanel" class="tool-panel hidden">
+
+                    <div class="page-heading">
+                        <p class="eyebrow">WEB LINK SECURITY</p>
+                        <h1>Suspicious Link Checker</h1>
+                        <p>
+                            Inspect a website address for
+                            common warning signs.
+                        </p>
+                    </div>
+
+                    <div class="scanner-card">
+
+                        <h2>🔗 Check a Website Link</h2>
+
+                        <p class="instruction">
+                            Paste the suspicious website address below.
+                        </p>
+
+                        <input
+                            type="url"
+                            id="linkInput"
+                            placeholder="https://example.com">
+
+                        <button id="scanLinkBtn" class="analyze-btn" type="button">
+                            🔍 Check Link
+                        </button>
+
+                        <div id="linkResult" class="scan-status">
+                            Link scan results will appear here.
+                        </div>
+
+                        <p class="privacy-note">
+                            Never open suspicious links just to test them.
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- IMAGE ANALYZER -->
+
+                <section id="imagePanel" class="tool-panel hidden">
+
+                    <div class="page-heading">
+                        <p class="eyebrow">IMAGE SECURITY</p>
+                        <h1>Image Analyzer</h1>
+                        <p>
+                            Use AI to inspect screenshots and images
+                            for possible scam indicators.
+                        </p>
+                    </div>
+
+                    <div class="scanner-card">
+
+                        <h2>🖼️ Upload a Photo or Screenshot</h2>
+
+                        <p class="instruction">
+                            Upload an SMS, WhatsApp, email or
+                            payment screenshot for analysis.
+                        </p>
+
+                        <div class="upload-area">
+                            <input type="file" id="imageInput" accept="image/*">
+                        </div>
+
+                        <div id="imagePreviewContainer" class="hidden">
+                            <img id="imagePreview" alt="Uploaded image preview">
+                        </div>
+
+                        <button id="analyzeImageBtn" class="analyze-btn" type="button">
+                            🤖 Analyze Uploaded Image
+                        </button>
+
+                        <div id="imageResult" class="scan-status">
+                            Image analysis results will appear here.
+                        </div>
+
+                        <p class="privacy-note">
+                            🔒 Do not upload images containing
+                            passwords, OTPs or private bank details.
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- SAFETY TIPS -->
+
+                <section class="tips">
+
+                    <h2>Stay Protected Online</h2>
+
+                    <div class="tips-grid">
+
+                        <div class="tip-card">
+                            <span>🔗</span>
+                            <h3>Check Links</h3>
+                            <p>Avoid clicking unknown or suspicious links.</p>
+                        </div>
+
+                        <div class="tip-card">
+                            <span>🔐</span>
+                            <h3>Protect OTPs</h3>
+                            <p>Never share your OTP or password with anyone.</p>
+                        </div>
+
+                        <div class="tip-card">
+                            <span>⚠️</span>
+                            <h3>Verify First</h3>
+                            <p>Check the sender through official channels.</p>
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </main>
+
+        </div>
+
+
+        <!-- FOOTER -->
+
+        <footer class="app-footer">
+            <p>ScamSense AI | Think Before You Click</p>
+            <p>AI analysis is an estimate, not a guarantee of safety.</p>
+        </footer>
+
+    </div>
+
+
+    <!-- JAVASCRIPT LIBRARIES -->
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="script.js"></script>
+
+
+    <!-- PAGE NAVIGATION -->
+
+    <script>
+
+        const welcomeScreen = document.getElementById("welcomeScreen");
+        const authScreen = document.getElementById("authScreen");
+        const mainApp = document.getElementById("mainApp");
+
+
+        // OPEN LOGIN PAGE
+
+        function showLogin() {
+
+            welcomeScreen.classList.add("hidden");
+            mainApp.classList.add("hidden");
+            authScreen.classList.remove("hidden");
+
+            document.getElementById("loginCard").classList.remove("hidden");
+            document.getElementById("registerCard").classList.add("hidden");
+
+            window.scrollTo(0, 0);
+
+        }
+
+
+        // OPEN DASHBOARD AFTER LOGIN
+
+        function showDashboard() {
+
+            welcomeScreen.classList.add("hidden");
+            authScreen.classList.add("hidden");
+            mainApp.classList.remove("hidden");
+
+            window.scrollTo(0, 0);
+
+        }
+
+
+        // LANDING PAGE BUTTONS
+
+        document.getElementById("getStartedBtn")
+            .addEventListener("click", showLogin);
+
+        document.querySelector(".hero-get-started")
+            .addEventListener("click", showLogin);
+
+
+        // BACK TO HOME BUTTON
+
+        document.getElementById("backHomeBtn")
+            .addEventListener("click", function () {
+
+                authScreen.classList.add("hidden");
+                welcomeScreen.classList.remove("hidden");
+
+                window.scrollTo(0, 0);
+
+            });
+
+
+        // SHOW REGISTER PAGE
+
+        document.getElementById("showRegister")
+            .addEventListener("click", function () {
+
+                document.getElementById("loginCard").classList.add("hidden");
+                document.getElementById("registerCard").classList.remove("hidden");
+
+                window.scrollTo(0, 0);
+
+            });
+
+
+        // SHOW LOGIN PAGE
+
+        document.getElementById("showLogin")
+            .addEventListener("click", function () {
+
+                document.getElementById("registerCard").classList.add("hidden");
+                document.getElementById("loginCard").classList.remove("hidden");
+
+                window.scrollTo(0, 0);
+
+            });
+
+
+        // DASHBOARD SCANNER NAVIGATION
+
+        const navigationButtons = document.querySelectorAll(".nav-item");
+        const toolPanels = document.querySelectorAll(".tool-panel");
+
+        navigationButtons.forEach(function (button) {
+
+            button.addEventListener("click", function () {
+
+                const selectedTool = button.dataset.tool;
+
+                toolPanels.forEach(function (panel) {
+                    panel.classList.add("hidden");
+                });
+
+                const selectedPanel = document.getElementById(selectedTool);
+
+                if (selectedPanel) {
+                    selectedPanel.classList.remove("hidden");
+                }
+
+                navigationButtons.forEach(function (item) {
+                    item.classList.remove("active");
+                });
+
+                button.classList.add("active");
+
+                window.scrollTo(0, 0);
+
+            });
+
+        });
+
+
+        // MAKE DASHBOARD FUNCTION AVAILABLE TO LOGIN SCRIPT
+
+        window.openScamSenseDashboard = showDashboard;
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "scamsense",
+  "version": "1.0.0",
+  "description": "ScamSense AI - Think Before You Click",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@google/genai": "^3.9.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "html5-qrcode": "^2.3.9",
+    "multer": "^2.5.0"
+  }
+}
